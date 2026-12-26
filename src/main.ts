@@ -37,7 +37,7 @@ function showDraft(): void {
       onMatchReady: startPvpMatch,
     });
   };
-  mountDraft(root, onDraftComplete, { onMatchmaking });
+  mountDraft(root, onDraftComplete, { onMatchmaking, onJoin: showJoin });
 }
 
 function startPvpMatch(match: MatchReady): void {

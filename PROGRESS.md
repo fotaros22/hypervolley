@@ -11,3 +11,4 @@
 - M7: done. Theme toggle, mobile overall fix, branding, changelog.
 - M7.1: fixed draft desktop white space.
 - M10: room-code matchmaking (Cloudflare Worker + KV). Deployed.
+- M10.1: visible join-by-code input on mode select.

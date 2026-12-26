@@ -12,6 +12,7 @@ import {
 } from '../draft/state';
 import type { DraftState } from '../draft/state';
 import { createCardEl } from './cardView';
+import { createJoinInput } from './joinInput';
 
 export const AI_DELAY_MS = 300;
 export const AI_HIGHLIGHT_MS = 450;
@@ -30,12 +31,11 @@ function node<K extends keyof HTMLElementTagNameMap>(
   return el;
 }
 
-export interface DraftHandle {
-  getState(): DraftState;
-}
+export interface DraftHandle { getState(): DraftState; }
 
 export interface DraftOptions {
   onMatchmaking?: (mode: Mode, seed: number) => void;
+  onJoin?: (code: string) => void;
 }
 
 export function mountDraft(
@@ -147,6 +147,7 @@ export function mountDraft(
     if (state.phase === 'mode-select' || !state.mode) {
       modeRow('ai', 'SELECT MODE');
       if (options.onMatchmaking) modeRow('matchmaking', 'MATCHMAKING');
+      if (options.onJoin) app.append(createJoinInput(options.onJoin));
     } else {
       const sizes = MODE_SIZES[state.mode];
       let bannerClass = 'banner';

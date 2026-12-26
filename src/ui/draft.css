@@ -134,6 +134,26 @@ button:disabled { cursor: default; }
 .new-seed:hover { border-color: var(--fg); }
 .draft-branding { margin-top: 12px; }
 
+.join-room { margin-top: 20px; }
+.join-room .mode-label { margin-top: 0; }
+.join-row { display: flex; gap: 8px; flex-wrap: wrap; max-width: 340px; }
+.join-input {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  background: var(--bg);
+  color: var(--fg);
+  font: inherit;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.join-input:focus { outline: none; border-color: var(--fg); }
+.join-input::placeholder { color: var(--muted); font-weight: 400; letter-spacing: 0; }
+.join-btn:disabled:hover { background: var(--bg); color: var(--fg); }
+
 .room-panel {
   max-width: 560px;
   margin: 20px 0;

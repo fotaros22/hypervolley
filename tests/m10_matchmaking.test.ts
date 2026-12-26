@@ -9,7 +9,7 @@ import {
   validateP1,
   validateP2,
 } from '../worker/core';
-import { hasJoinParam, parseJoinCode } from '../src/ui/matchmaking';
+import { hasJoinParam, parseJoinCode, parseRoomCodeInput } from '../src/ui/matchmaking';
 
 describe('M10 room-code matchmaking', () => {
   it('generates 6-char codes without 0, O, 1 or I across 1000 iterations', () => {
@@ -63,5 +63,13 @@ describe('M10 room-code matchmaking', () => {
     expect(hasJoinParam('?join=ABC', '')).toBe(true);
     expect(hasJoinParam('', '#join=ABC')).toBe(true);
     expect(hasJoinParam('?foo=bar', '#other')).toBe(false);
+  });
+
+  it('parses typed room codes with trim and uppercase validation', () => {
+    expect(parseRoomCodeInput('  abc234  ')).toBe('ABC234');
+    expect(parseRoomCodeInput('GHJ567')).toBe('GHJ567');
+    for (const invalid of ['', '   ', 'ABC23', 'ABC2345', 'ABC23O', 'ABC01I', 'ABC-23', 'ABC 23']) {
+      expect(parseRoomCodeInput(invalid)).toBeNull();
+    }
   });
 });

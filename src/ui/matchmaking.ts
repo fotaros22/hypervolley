@@ -13,13 +13,17 @@ export interface Room {
 
 export const JOIN_CODE_PATTERN = /^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{6}$/;
 
+export function parseRoomCodeInput(raw: string): string | null {
+  const code = raw.trim().toUpperCase();
+  return JOIN_CODE_PATTERN.test(code) ? code : null;
+}
+
 export function parseJoinCode(search: string, hash: string): string | null {
   const query = new URLSearchParams(search.startsWith('?') ? search.slice(1) : search);
   const hashParams = new URLSearchParams(hash.startsWith('#') ? hash.slice(1) : hash);
   const raw = query.get('join') ?? hashParams.get('join');
   if (raw === null) return null;
-  const code = raw.trim().toUpperCase();
-  return JOIN_CODE_PATTERN.test(code) ? code : null;
+  return parseRoomCodeInput(raw);
 }
 
 export function hasJoinParam(search: string, hash: string): boolean {
