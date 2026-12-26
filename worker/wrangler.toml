@@ -1,0 +1,7 @@
+name = "hypervolley-api"
+main = "index.ts"
+compatibility_date = "2024-10-01"
+
+[[kv_namespaces]]
+binding = "ROOMS"
+id = "08edac5fa0974aae830f4f6cec27552a"

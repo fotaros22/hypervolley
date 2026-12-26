@@ -42,6 +42,9 @@ export function mountViewer(container: HTMLElement, matchResult: MatchResult): V
   const possessionEl = query<HTMLElement>(container, '[data-possession]');
   const commentaryEl = query<HTMLElement>(container, '[data-commentary]');
   const speedBtns = SPEEDS.map((value) => query<HTMLButtonElement>(container, `[data-speed="${value}"]`));
+  const labels = matchResult.labels ?? { user: 'USER', ai: 'AI' };
+  query<HTMLElement>(container, '.viewer-team.user').textContent = labels.user;
+  query<HTMLElement>(container, '.viewer-team.ai').textContent = labels.ai;
 
   const model: ViewerModel = buildViewerModel(matchResult);
   const commentary = buildCommentary(matchResult);
@@ -58,12 +61,12 @@ export function mountViewer(container: HTMLElement, matchResult: MatchResult): V
   function render(): void {
     const snapshot = getSnapshot(model, cursor);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    drawViewer(ctx, snapshot);
+    drawViewer(ctx, snapshot, labels);
     clockEl.textContent = formatClock(Math.floor(Math.min(cursor, MATCH_TICKS)));
     userScoreEl.textContent = String(snapshot.score.user);
     aiScoreEl.textContent = String(snapshot.score.ai);
     const possession = snapshot.possession;
-    possessionEl.textContent = `${possession.team === 'user' ? 'USER' : 'AI'} ${possession.remaining.toFixed(1)}s`;
+    possessionEl.textContent = `${possession.team === 'user' ? labels.user : labels.ai} ${possession.remaining.toFixed(1)}s`;
     possessionEl.className = `viewer-value ${possession.team}`;
     playBtn.textContent = playing ? 'Pause' : 'Play';
     const visible = visibleCommentary(commentary, cursor);
@@ -90,7 +93,7 @@ export function mountViewer(container: HTMLElement, matchResult: MatchResult): V
     playing = false;
     ended = true;
     render();
-    endScoreEl.textContent = `USER ${matchResult.score.user} - ${matchResult.score.ai} AI`;
+    endScoreEl.textContent = `${labels.user} ${matchResult.score.user} - ${matchResult.score.ai} ${labels.ai}`;
     endOverlay.hidden = false;
     if (!endNotified) {
       endNotified = true;
@@ -153,7 +156,7 @@ export function mountViewer(container: HTMLElement, matchResult: MatchResult): V
     render();
   }
 
-  function markSpeed(): void {
+  const markSpeed = (): void => {
     speedBtns.forEach((btn) => {
       btn.classList.toggle('active', Number(btn.dataset.speed) === speed);
     });
@@ -169,6 +172,11 @@ export function mountViewer(container: HTMLElement, matchResult: MatchResult): V
     });
   });
 
+  const redraw = (): void => {
+    if (!destroyed) render();
+  };
+  window.addEventListener('hv-themechange', redraw);
+
   markSpeed();
   render();
   kick();
@@ -176,6 +184,7 @@ export function mountViewer(container: HTMLElement, matchResult: MatchResult): V
   return {
     destroy(): void {
       destroyed = true;
+      window.removeEventListener('hv-themechange', redraw);
       cancelLoop();
       container.replaceChildren();
     },

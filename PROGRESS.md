@@ -8,3 +8,6 @@
 - M5: done. AI acts 1-2s into possession with 2-6m passes, 2m teammate spacing and forward holder progress, <=2 expiries/min, seeds 1/7/13/42 within goal bounds; event-log commentary feed below viewer plus top-performer line above summary table; 50 tests green.
 - M5 tuning: done. Added 5s per-player shot cooldown (with Vitest), capped save rolls at 80% with a 0.15 power-shot penalty when shooter powershot > keeper reach (single roll per shot), skip recent shooter as pass target while on cooldown when a teammate is closer, and goal-share-aware shot bias; seeds 1/7/13/42 stay 2-15 per side, <40 shots/saves per player, <=60% team goal share; 54 tests green.
 - M6: done. Retuned viewer speeds (0.5x=2.5, 1x=5, 2x=10, 4x=20, 8x=40, 16x=80 sim s/s, 1x default, 0.5x button), ease-out 0.1s interpolation; AI phase targets with seeded spread, 0.5m hysteresis and 2s move-target lock, 2-6m open-teammate passes with no repeated pair within 5s, 4s shot cooldown with repeated-shot y rotation; summary Main Menu button returns to draft mode-select; 59 tests green.
+- M7: done. Theme toggle, mobile overall fix, branding, changelog.
+- M7.1: fixed draft desktop white space.
+- M10: room-code matchmaking (Cloudflare Worker + KV). Deployed.

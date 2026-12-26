@@ -1,4 +1,4 @@
-import { ATTRIBUTES, PLAYERS } from '../data/players';
+import { PLAYERS } from '../data/players';
 import type { PlayerCard } from '../data/players';
 import { MODE_SIZES } from '../draft/aiPick';
 import type { DraftResult, Mode } from '../draft/aiPick';
@@ -11,12 +11,13 @@ import {
   startDraft,
 } from '../draft/state';
 import type { DraftState } from '../draft/state';
+import { createCardEl } from './cardView';
 
 export const AI_DELAY_MS = 300;
 export const AI_HIGHLIGHT_MS = 450;
+export const BRANDING = 'Made by Fotius · φ';
 
 const MODES: readonly Mode[] = ['1v2', '2v2', '3v3'];
-const ATTR_SHORT = ['POW', 'SHT', 'RCH', 'JMP', 'SPD', 'RFX', 'PAS', 'STA'];
 
 function node<K extends keyof HTMLElementTagNameMap>(
   tag: K,
@@ -33,7 +34,15 @@ export interface DraftHandle {
   getState(): DraftState;
 }
 
-export function mountDraft(root: HTMLElement, onComplete: (result: DraftResult) => void): DraftHandle {
+export interface DraftOptions {
+  onMatchmaking?: (mode: Mode, seed: number) => void;
+}
+
+export function mountDraft(
+  root: HTMLElement,
+  onComplete: (result: DraftResult) => void,
+  options: DraftOptions = {},
+): DraftHandle {
   let state = createDraftState();
   let timer: number | undefined;
   let highlight: string | null = null;
@@ -93,55 +102,51 @@ export function mountDraft(root: HTMLElement, onComplete: (result: DraftResult) 
       : state.aiTeam.some((p) => p.id === card.id)
         ? 'ai'
         : null;
-    const btn = node('button', 'card');
-    btn.type = 'button';
-    btn.dataset.id = card.id;
-    if (pickedBy) btn.classList.add('picked', pickedBy);
-    if (highlight === card.id) btn.classList.add('highlight');
-    btn.disabled = pickedBy !== null || state.phase !== 'draft' || state.turn !== 'user';
-    const top = node('div', 'card-top');
-    top.append(node('span', 'card-number', `#${card.number}`));
-    top.append(node('span', 'card-nick', card.nickname));
-    top.append(node('span', 'card-ovr', `OVR ${card.overall}`));
-    btn.append(top);
-    const attrs = node('div', 'attrs');
-    ATTRIBUTES.forEach((attr, i) => {
-      const cell = node('span', 'attr');
-      cell.title = attr;
-      cell.append(node('span', 'attr-k', ATTR_SHORT[i]));
-      cell.append(node('span', 'attr-v', String(card.attrs[i])));
-      attrs.append(cell);
+    return createCardEl(card, {
+      pickedClass: pickedBy ?? undefined,
+      pickLabel: pickedBy === 'user' ? 'PICKED / YOU' : pickedBy === 'ai' ? 'PICKED / AI' : undefined,
+      highlight: highlight === card.id,
+      disabled: pickedBy !== null || state.phase !== 'draft' || state.turn !== 'user',
+      onClick: () => choose(card.id),
     });
-    btn.append(attrs);
-    if (pickedBy) {
-      const label = pickedBy === 'user' ? 'PICKED / YOU' : 'PICKED / AI';
-      btn.append(node('span', `pick-tag ${pickedBy}`, label));
+  }
+
+  function modeRow(kind: 'ai' | 'matchmaking', label: string): void {
+    const app = root.querySelector('.hv-app');
+    if (!app) return;
+    app.append(node('div', 'mode-label', label));
+    const row = node('div', 'mode-select');
+    for (const mode of MODES) {
+      const btn = node('button', 'mode-btn', mode);
+      btn.type = 'button';
+      btn.dataset.mode = mode;
+      if (kind === 'matchmaking') btn.dataset.matchmaking = 'true';
+      btn.addEventListener('click', () => {
+        if (kind === 'matchmaking' && options.onMatchmaking) {
+          clearTimer();
+          options.onMatchmaking(mode, state.seed);
+          return;
+        }
+        clearTimer();
+        state = startDraft(state, mode);
+        highlight = null;
+        delivered = false;
+        render();
+        scheduleAi();
+      });
+      row.append(btn);
     }
-    btn.addEventListener('click', () => choose(card.id));
-    return btn;
+    app.append(row);
   }
 
   function render(): void {
     root.replaceChildren();
     const app = node('div', 'hv-app');
     app.append(node('h1', 'hv-title', 'HYPERVOLLEY'));
+    root.append(app);
     if (state.phase === 'mode-select' || !state.mode) {
-      app.append(node('div', 'mode-label', 'SELECT MODE'));
-      const row = node('div', 'mode-select');
-      for (const mode of MODES) {
-        const btn = node('button', 'mode-btn', mode);
-        btn.type = 'button';
-        btn.addEventListener('click', () => {
-          clearTimer();
-          state = startDraft(state, mode);
-          highlight = null;
-          delivered = false;
-          render();
-          scheduleAi();
-        });
-        row.append(btn);
-      }
-      app.append(row);
+      modeRow('ai', 'SELECT MODE');
+      if (options.onMatchmaking) modeRow('matchmaking', 'MATCHMAKING');
     } else {
       const sizes = MODE_SIZES[state.mode];
       let bannerClass = 'banner';
@@ -182,7 +187,9 @@ export function mountDraft(root: HTMLElement, onComplete: (result: DraftResult) 
     });
     footer.append(newBtn);
     app.append(footer);
-    root.append(app);
+    if (state.phase === 'mode-select' || !state.mode) {
+      app.append(node('div', 'hv-branding draft-branding', BRANDING));
+    }
   }
 
   render();

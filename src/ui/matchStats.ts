@@ -27,8 +27,12 @@ export function pickTopPerformer(rows: readonly PlayerSummaryRow[]): PlayerSumma
   return sorted[0];
 }
 
-export function formatTopPerformer(row: PlayerSummaryRow): string {
-  return `Top performer: ${row.nickname} (${row.team}) — ${row.goals}G ${row.assists}A ${row.saves}S, rating ${row.rating.toFixed(1)}`;
+export function formatTopPerformer(
+  row: PlayerSummaryRow,
+  labels?: { user: string; ai: string },
+): string {
+  const team = labels ? (row.team === 'user' ? labels.user : labels.ai) : row.team;
+  return `Top performer: ${row.nickname} (${team}) — ${row.goals}G ${row.assists}A ${row.saves}S, rating ${row.rating.toFixed(1)}`;
 }
 
 interface Tally {

@@ -12,6 +12,7 @@ export interface SummaryHandle {
 }
 
 const HEADERS = ['NICKNAME', 'NUMBER', 'GOALS', 'ASSISTS', 'SAVES', 'RATING /10'];
+const BRANDING = 'Made by Fotius · φ';
 
 function node<K extends keyof HTMLElementTagNameMap>(
   tag: K,
@@ -33,19 +34,20 @@ export function mountSummary(
   card.dataset.summary = 'card';
   const head = node('div', 'summary-head');
   head.append(node('div', 'summary-label', 'FINAL SCORE'));
+  const labels = result.labels;
   const score = node('div', 'summary-score');
-  score.append(node('span', 'summary-team user', 'user'));
+  score.append(node('span', 'summary-team user', labels?.user ?? 'user'));
   score.append(document.createTextNode(' '));
   score.append(node('span', 'summary-score-num', String(result.score.user)));
   score.append(document.createTextNode(' - '));
   score.append(node('span', 'summary-score-num', String(result.score.ai)));
   score.append(document.createTextNode(' '));
-  score.append(node('span', 'summary-team ai', 'ai'));
+  score.append(node('span', 'summary-team ai', labels?.ai ?? 'ai'));
   head.append(score);
   card.append(head);
 
   const rows = buildSummaryRows(result);
-  const topPerformer = node('div', 'summary-top-performer', formatTopPerformer(pickTopPerformer(rows)));
+  const topPerformer = node('div', 'summary-top-performer', formatTopPerformer(pickTopPerformer(rows), labels));
   topPerformer.dataset.topPerformer = 'true';
   card.append(topPerformer);
 
@@ -87,6 +89,7 @@ export function mountSummary(
   newSeed.addEventListener('click', handlers.onNewSeed);
   actions.append(draftAgain, mainMenu, newSeed);
   card.append(actions);
+  card.append(node('div', 'hv-branding summary-branding', BRANDING));
 
   container.append(card);
   return { destroy: () => card.remove() };

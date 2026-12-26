@@ -4,6 +4,11 @@ import type { Team } from '../sim/court';
 import { simulateMatch } from '../sim/match';
 import type { MatchEvent } from '../sim/match';
 
+export interface TeamLabels {
+  user: string;
+  ai: string;
+}
+
 export interface MatchResult {
   seed: number;
   mode: Mode;
@@ -11,6 +16,7 @@ export interface MatchResult {
   userTeam: readonly PlayerCard[];
   aiTeam: readonly PlayerCard[];
   score: Record<Team, number>;
+  labels?: TeamLabels;
 }
 
 export function runMatch(
@@ -18,6 +24,7 @@ export function runMatch(
   mode: Mode,
   userTeam: readonly PlayerCard[],
   aiTeam: readonly PlayerCard[],
+  labels?: TeamLabels,
 ): MatchResult {
   const state = simulateMatch({ seed, teams: { user: userTeam, ai: aiTeam } });
   return {
@@ -27,5 +34,6 @@ export function runMatch(
     userTeam: [...userTeam],
     aiTeam: [...aiTeam],
     score: { ...state.score },
+    ...(labels ? { labels } : {}),
   };
 }

@@ -28,6 +28,7 @@ export function buildCommentary(result: MatchResult): CommentaryLine[] {
     if (!playerId) return 'unknown';
     return names.get(playerId) ?? playerId;
   };
+  const labels = result.labels ?? { user: 'user', ai: 'ai' };
   const lines: CommentaryLine[] = [];
   let user = 0;
   let ai = 0;
@@ -38,7 +39,7 @@ export function buildCommentary(result: MatchResult): CommentaryLine[] {
       else ai++;
       lines.push({
         tick: event.tick,
-        text: `${clock}  ${nameOf(event.playerId)} scores for ${event.team} (${user}-${ai})`,
+        text: `${clock}  ${nameOf(event.playerId)} scores for ${event.team === 'user' ? labels.user : labels.ai} (${user}-${ai})`,
       });
       continue;
     }

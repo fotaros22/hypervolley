@@ -1,12 +1,4 @@
-:root {
-  --bg: #ffffff;
-  --ink: #17181a;
-  --muted: #666a70;
-  --line: #c8ccd0;
-  --soft: #f2f3f4;
-  --user: #2c5fd6;
-  --ai: #d63c2c;
-}
+@import './theme.css';
 
 * { box-sizing: border-box; }
 
@@ -14,13 +6,13 @@ html, body {
   margin: 0;
   padding: 0;
   background: var(--bg);
-  color: var(--ink);
+  color: var(--fg);
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
 }
 
 button { font: inherit; color: inherit; border-radius: 2px; cursor: pointer; }
 
-.viewer { max-width: 1120px; margin: 0 auto; padding: 20px; }
+.viewer { max-width: 1120px; margin: 0 auto; padding: 48px 20px 20px; }
 
 .viewer-hud {
   display: flex;
@@ -58,10 +50,10 @@ button { font: inherit; color: inherit; border-radius: 2px; cursor: pointer; }
 
 .viewer-score { display: flex; align-items: baseline; gap: 6px; }
 .viewer-team { font-size: 12px; letter-spacing: 0.08em; }
-.viewer-team.user { color: var(--user); }
-.viewer-team.ai { color: var(--ai); }
-.viewer-value.user { color: var(--user); }
-.viewer-value.ai { color: var(--ai); }
+.viewer-team.user { color: var(--accent-user); }
+.viewer-team.ai { color: var(--accent-ai); }
+.viewer-value.user { color: var(--accent-user); }
+.viewer-value.ai { color: var(--accent-ai); }
 .viewer-sep { color: var(--muted); }
 
 .viewer-stage {
@@ -80,14 +72,14 @@ button { font: inherit; color: inherit; border-radius: 2px; cursor: pointer; }
   align-items: center;
   justify-content: center;
   gap: 12px;
-  background: rgba(255, 255, 255, 0.9);
+  background: color-mix(in srgb, var(--bg) 90%, transparent);
 }
 
 .viewer-end[hidden] { display: none; }
 
 .viewer-end-title {
   padding: 10px 18px;
-  border: 2px solid var(--ink);
+  border: 2px solid var(--fg);
   background: var(--bg);
   font-size: 28px;
   font-weight: 800;
@@ -118,15 +110,15 @@ button { font: inherit; color: inherit; border-radius: 2px; cursor: pointer; }
 }
 
 .viewer-btn:hover,
-.viewer-speed:hover { border-color: var(--ink); }
+.viewer-speed:hover { border-color: var(--fg); }
 
-.viewer-play { min-width: 76px; border-color: var(--ink); font-weight: 700; }
+.viewer-play { min-width: 76px; border-color: var(--fg); font-weight: 700; }
 
 .viewer-speeds { display: flex; }
 
 .viewer-speed { border-right-width: 0; }
 .viewer-speed:last-child { border-right-width: 1px; }
-.viewer-speed.active { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.viewer-speed.active { background: var(--fg); color: var(--bg); border-color: var(--fg); }
 
 .viewer-commentary {
   min-height: 120px;
